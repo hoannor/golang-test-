@@ -38,7 +38,7 @@ func main() {
 	// open input file
 	f, err := os.Open(*inputPath)
 	if err != nil {
-		fmt.Printf("Error opening input file: %v\n", err)
+		fmt.Printf("Error opening input file open error: %v\n", err)
 		os.Exit(1)
 	}
 	defer f.Close()
@@ -57,17 +57,30 @@ func main() {
 	for i, col := range records {
 		colIndex[col] = i
 	}
+	// Debug: print column map
+	fmt.Fprintf(os.Stderr, "Column index map: %v\n", colIndex)
 
-	requiredCols := []string{"campaign_id", "date", "impressions", "clicks", "spend", "conversions"}
-	for _, col := range requiredCols {
-		if _, ok := colIndex[col]; !ok {
-			fmt.Fprintf(os.Stderr, "Missing required column: %s\n", col)
+	// Map expected names to actual CSV header names
+	expected := map[string]string{
+		"Campaign ID": "campaign_id",
+		"Impressions": "impressions",
+		"Clicks":      "clicks",
+		"Spend":       "spend",
+		"Conversions": "conversions",
+	}
+	for expectedName, actualName := range expected {
+		actualIdx, ok := colIndex[actualName]
+		if !ok {
+			fmt.Fprintf(os.Stderr, "Missing required column: %s (expected %s)\n", actualName, expectedName)
 			os.Exit(1)
 		}
+		// store the index under the expected name for later use
+		colIndex[expectedName] = actualIdx
 	}
 
 	// aggregate data
 	agg := make(map[string]*Stats)
+	var processed int
 	for {
 		record, err := r.Read()
 		if err != nil {
@@ -82,19 +95,19 @@ func main() {
 		campaignID := record[colIndex["Campaign ID"]]
 		impressions, err := strconv.ParseInt(record[colIndex["Impressions"]], 10, 64)
 		if err != nil {
-			continue // skip hang dau
+			continue
 		}
 		clicks, err := strconv.ParseInt(record[colIndex["Clicks"]], 10, 64)
 		if err != nil {
-			continue // skip hang dau
+			continue
 		}
 		spend, err := strconv.ParseFloat(record[colIndex["Spend"]], 64)
 		if err != nil {
-			continue // skip hang dau
+			continue
 		}
 		conversions, err := strconv.ParseInt(record[colIndex["Conversions"]], 10, 64)
 		if err != nil {
-			continue // skip hang dau
+			continue
 		}
 
 		// update aggregate
@@ -107,7 +120,9 @@ func main() {
 		stats.Clicks += clicks
 		stats.Spend += spend
 		stats.Conversions += conversions
+		processed++
 	}
+	fmt.Fprintf(os.Stderr, "Processed %d records\n", processed)
 
 	// chuan bi ket qua
 	var results []Result
@@ -153,7 +168,6 @@ func main() {
 	writeCSV(filepath.Join(*outputPath, "top10_cpa.csv"), cpaResults[:min(10, len(cpaResults))])
 
 	fmt.Println("Done. Output written to", *outputPath)
-
 }
 
 // helper functions
