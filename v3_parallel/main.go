@@ -24,19 +24,19 @@ func main() {
 		malformed,
 	)
 
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "Error reading input: %v\n", err)
-		os.Exit(1)
-	}
-	fmt.Fprintf(os.Stderr, "Processed %d records\n", processed)
-
+	// Tạo []Result từ map aggregate.
 	results := BuildResults(agg)
 
 	if err := EnsureOutputDir(config.OutputPath); err != nil {
-		fmt.Fprintf(os.Stderr, "Error creating output directory: %v\n", err)
+		fmt.Fprintf(
+			os.Stderr,
+			"Error creating output directory: %v\n",
+			err,
+		)
 		os.Exit(1)
 	}
 
+	// results được sử dụng ở đây.
 	WriteTopCTR(config.OutputPath, results, 10)
 	WriteTopCPA(config.OutputPath, results, 10)
 

@@ -12,19 +12,19 @@ func EnsureOutputDir(outputDir string) error {
 	return os.MkdirAll(outputDir, 0755)
 }
 
-// WriteTopCTR writes the top N results sorted by CTR to a CSV file
 func WriteTopCTR(outputDir string, results []Result, topN int) {
-	top := GetTopCTR(results, topN)
+	topResults := GetTopCTR(results, topN)
+
 	path := filepath.Join(outputDir, "top10_ctr.csv")
-	writeCSV(path, top)
+	writeCSV(path, topResults)
 }
 
-// WriteTopCPA writes the top N results sorted by CPA to a CSV file
 func WriteTopCPA(outputDir string, results []Result, topN int) {
-	cpaResults := FilterResultsWithCPA(results)
-	top := GetTopCPA(cpaResults, topN)
+	// GetTopCPA đã tự filter CPA nil.
+	topResults := GetTopCPA(results, topN)
+
 	path := filepath.Join(outputDir, "top10_cpa.csv")
-	writeCSV(path, top)
+	writeCSV(path, topResults)
 }
 
 // writeCSV writes results to a CSV file

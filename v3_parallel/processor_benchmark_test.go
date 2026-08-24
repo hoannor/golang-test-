@@ -111,10 +111,8 @@ func processTopCPAParallel(
 
 	results := BuildResults(agg)
 
-	// Nếu GetTopCPA của bạn yêu cầu CPA != nil,
-	// giữ FilterResultsWithCPA như V2 hiện tại.
-	resultsWithCPA := FilterResultsWithCPA(results)
-	topResults := GetTopCPA(resultsWithCPA, benchmarkTopN)
+	// GetTopCPA tự filter CPA == nil.
+	topResults := GetTopCPA(results, benchmarkTopN)
 
 	return topResults, nil
 }

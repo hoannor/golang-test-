@@ -15,6 +15,9 @@ func minInt(a, b int) int {
 // GetTopCTR returns top N results sorted by CTR (descending)
 // Version 2: Partial selection - O(n)
 func GetTopCTR(results []Result, n int) []Result {
+	if n <= 0 || len(results) == 0 {
+		return []Result{}
+	}
 	if len(results) <= n {
 		sorted := make([]Result, len(results))
 		copy(sorted, results)
@@ -48,9 +51,10 @@ func GetTopCTR(results []Result, n int) []Result {
 	return top
 }
 
-// GetTopCPA returns top N results sorted by CPA (ascending)
-// Version 2: Partial selection - O(n)
 func GetTopCPA(results []Result, n int) []Result {
+	if n <= 0 || len(results) == 0 {
+		return []Result{}
+	}
 	// Filter results with CPA
 	filtered := make([]Result, 0)
 	for _, r := range results {
@@ -68,19 +72,16 @@ func GetTopCPA(results []Result, n int) []Result {
 		return sorted
 	}
 
-	// Partial selection: chỉ tìm n phần tử nhỏ nhất
 	top := make([]Result, n)
 	copy(top, filtered[:n])
 
 	for i := n; i < len(filtered); i++ {
-		// Tìm vị trí lớn nhất trong top hiện tại
 		maxIdx := 0
 		for j := 1; j < n; j++ {
 			if *top[j].CPA > *top[maxIdx].CPA {
 				maxIdx = j
 			}
 		}
-		// Nếu phần tử mới nhỏ hơn, thay thế
 		if *filtered[i].CPA < *top[maxIdx].CPA {
 			top[maxIdx] = filtered[i]
 		}
