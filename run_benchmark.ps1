@@ -2,7 +2,8 @@ $ErrorActionPreference = "Stop"
 
 $versions = @(
     "v1_goSortDefault",
-    "v2_FindTopNByForN"
+    "v2_FindTopNByForN",
+    "v3_parallel"
 )
 
 New-Item -ItemType Directory -Force -Path "benchmark_results" | Out-Null
